@@ -29,36 +29,37 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   min-height: 100vh;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px; // Reduced base font size
 }
 
 .container {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 16px;
   
   @media (max-width: 768px) {
-    padding: 0 0.75rem;
+    padding: 0 12px;
   }
   
   @media (max-width: 480px) {
-    padding: 0 0.5rem;
+    padding: 0 8px;
   }
 }
 
 // Hero Section
 .pricing-hero {
   text-align: center;
-  padding: 4rem 0 3rem;
+  padding: 48px 0 36px; // Reduced padding
   background: linear-gradient(135deg, rgba($primary-orange, 0.05) 0%, rgba($primary-blue, 0.05) 100%);
   border-bottom: 1px solid rgba($border-light, 0.5);
 
   @media (max-width: 768px) {
-    padding: 3rem 0 2rem;
+    padding: 36px 0 24px;
   }
 
   @media (max-width: 480px) {
-    padding: 2.5rem 0 1.5rem;
+    padding: 24px 0 18px;
   }
 
   .hero-content {
@@ -66,19 +67,19 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
     margin: 0 auto;
 
     h1 {
-      font-size: 3rem;
+      font-size: 32px; // Reduced from 48px
       font-weight: 800;
       color: $text-dark;
-      margin-bottom: 1rem;
+      margin-bottom: 12px;
       line-height: 1.2;
       
       @media (max-width: 768px) {
-        font-size: 2.25rem;
+        font-size: 28px;
       }
       
       @media (max-width: 480px) {
-        font-size: 1.75rem;
-        margin-bottom: 0.75rem;
+        font-size: 24px;
+        margin-bottom: 8px;
       }
 
       .highlight {
@@ -90,20 +91,20 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
     }
 
     .hero-subtitle {
-      font-size: 1.15rem;
+      font-size: 16px; // Reduced from 18px
       color: $text-medium;
-      line-height: 1.6;
+      line-height: 1.5;
       margin: 0;
       max-width: 600px;
       margin-left: auto;
       margin-right: auto;
       
       @media (max-width: 768px) {
-        font-size: 1rem;
+        font-size: 14px;
       }
       
       @media (max-width: 480px) {
-        font-size: 0.95rem;
+        font-size: 13px;
       }
     }
   }
@@ -111,32 +112,31 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
 
 // Pricing Cards Section
 .pricing-cards-section {
-  padding: 3rem 0 4rem;
-  background: $white;
-
+  padding: 36px 0 48px; // Reduced padding
+  
   @media (max-width: 768px) {
-    padding: 2rem 0 3rem;
+    padding: 24px 0 36px;
   }
 
   .pricing-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
+    gap: 20px;
     max-width: 1400px;
     margin: 0 auto;
     
     @media (max-width: 1200px) {
-      gap: 1.5rem;
+      gap: 16px;
     }
     
     @media (max-width: 968px) {
       grid-template-columns: 1fr;
-      gap: 2rem;
+      gap: 24px;
       max-width: 500px;
     }
     
     @media (max-width: 480px) {
-      gap: 1.5rem;
+      gap: 16px;
     }
   }
 }
@@ -144,10 +144,10 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
 // Pricing Card
 .pricing-card {
   background: $white;
-  padding: 2rem;
+  padding: 20px; // Reduced from 32px
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border: 2px solid $border-light;
-  border-radius: 20px;
+  border: 1px solid $border-light; // Reduced border width
+  border-radius: 12px; // Reduced border radius
   position: relative;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -155,21 +155,21 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   flex-direction: column;
   
   @media (max-width: 1200px) {
-    padding: 1.75rem;
+    padding: 16px;
   }
   
   @media (max-width: 768px) {
-    padding: 2rem;
+    padding: 20px;
   }
   
   @media (max-width: 480px) {
-    padding: 1.75rem;
-    border-radius: 16px;
+    padding: 16px;
+    border-radius: 10px;
   }
 
   &:hover {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-    transform: translateY(-4px);
+    transform: translateY(-3px);
   }
 
   &.active {
@@ -190,8 +190,8 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   &.popular {
     box-shadow: 0 12px 40px rgba($warning-amber, 0.2);
     border-color: $warning-amber;
-    border-width: 3px;
-    transform: scale(1.05);
+    border-width: 2px; // Reduced border width
+    transform: scale(1.03);
     background: linear-gradient(135deg, rgba($warning-amber, 0.02) 0%, rgba(255, 255, 255, 1) 100%);
     
     @media (max-width: 968px) {
@@ -200,75 +200,76 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
     
     &:hover {
       box-shadow: 0 16px 50px rgba($warning-amber, 0.3);
-      transform: translateY(-6px) scale(1.05);
+      transform: translateY(-4px) scale(1.03);
       
       @media (max-width: 968px) {
-        transform: translateY(-4px);
+        transform: translateY(-3px);
       }
     }
   }
 
   .popular-badge {
     position: absolute;
-    top: -18px;
+    top: -12px; // Reduced position
     left: 50%;
     transform: translateX(-50%);
     background: linear-gradient(135deg, $warning-amber, #f59e0b);
     color: $white;
-    padding: 0.6rem 2rem;
-    font-size: 0.8rem;
+    padding: 6px 20px; // Reduced padding
+    font-size: 12px; // Reduced font size
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    box-shadow: 0 6px 20px rgba($warning-amber, 0.4);
+    gap: 4px;
+    box-shadow: 0 4px 15px rgba($warning-amber, 0.4);
     z-index: 10;
     white-space: nowrap;
-    border-radius: 50px;
-    letter-spacing: 0.5px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
     
     @media (max-width: 768px) {
-      top: -16px;
-      padding: 0.5rem 1.5rem;
-      font-size: 0.75rem;
+      top: -10px;
+      padding: 5px 16px;
+      font-size: 11px;
     }
     
     @media (max-width: 480px) {
-      top: -14px;
-      padding: 0.4rem 1.25rem;
-      font-size: 0.7rem;
+      top: -8px;
+      padding: 4px 12px;
+      font-size: 10px;
     }
 
     .crown-icon {
-      font-size: 0.85rem;
+      font-size: 11px; // Reduced font size
       
       @media (max-width: 480px) {
-        font-size: 0.75rem;
+        font-size: 10px;
       }
     }
   }
 
   .plan-header {
     text-align: center;
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 2px solid rgba($border-light, 0.5);
+    margin-bottom: 20px; // Reduced margin
+    padding-bottom: 20px; // Reduced padding
+    border-bottom: 1px solid rgba($border-light, 0.5);
 
     .plan-badge {
       display: inline-block;
       background: rgba($primary-orange, 0.1);
       color: $primary-orange;
-      padding: 0.4rem 1rem;
-      font-size: 0.75rem;
+      padding: 4px 12px; // Reduced padding
+      font-size: 11px; // Reduced font size
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin-bottom: 8px;
       border: 1px solid rgba($primary-orange, 0.2);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
+      border-radius: 10px;
       
       @media (max-width: 480px) {
-        padding: 0.3rem 0.8rem;
-        font-size: 0.7rem;
+        padding: 3px 10px;
+        font-size: 10px;
       }
     }
 
@@ -279,92 +280,92 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
     }
 
     .plan-name {
-      font-size: 1.75rem;
+      font-size: 22px; // Reduced from 28px
       font-weight: 800;
       color: $text-dark;
-      margin-bottom: 1.5rem;
-      letter-spacing: -0.5px;
+      margin-bottom: 12px; // Reduced margin
+      letter-spacing: -0.3px;
       
       @media (max-width: 768px) {
-        font-size: 1.5rem;
+        font-size: 20px;
       }
       
       @media (max-width: 480px) {
-        font-size: 1.35rem;
-        margin-bottom: 1.25rem;
+        font-size: 18px;
+        margin-bottom: 10px;
       }
     }
 
     .price-section {
-      margin-bottom: 2rem;
+      margin-bottom: 16px; // Reduced margin
 
       .original-price {
-        font-size: 1.1rem;
+        font-size: 14px; // Reduced from 18px
         color: $text-light;
         text-decoration: line-through;
-        margin-bottom: 0.5rem;
+        margin-bottom: 4px;
         font-weight: 500;
         
         @media (max-width: 480px) {
-          font-size: 1rem;
+          font-size: 13px;
         }
       }
 
       .free-price {
-        font-size: 3rem;
+        font-size: 32px; // Reduced from 48px
         font-weight: 900;
         line-height: 1;
-        margin-bottom: 0.5rem;
+        margin-bottom: 4px;
         background: linear-gradient(135deg, $success-green, #059669);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
         
         @media (max-width: 1200px) {
-          font-size: 2.5rem;
+          font-size: 28px;
         }
         
         @media (max-width: 768px) {
-          font-size: 3rem;
+          font-size: 32px;
         }
         
         @media (max-width: 480px) {
-          font-size: 2.5rem;
+          font-size: 28px;
         }
       }
 
       .free-subtitle {
-        font-size: 1.1rem;
+        font-size: 14px; // Reduced from 18px
         color: $success-green;
         font-weight: 700;
-        margin-bottom: 0.75rem;
+        margin-bottom: 6px;
         
         @media (max-width: 480px) {
-          font-size: 1rem;
+          font-size: 13px;
         }
       }
 
       .discounted-price {
-        font-size: 2.5rem;
+        font-size: 28px; // Reduced from 40px
         font-weight: 900;
         color: $text-dark;
         line-height: 1;
-        margin-bottom: 0.75rem;
+        margin-bottom: 6px;
         background: linear-gradient(135deg, $primary-orange, $primary-blue);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
         
         @media (max-width: 1200px) {
-          font-size: 2.25rem;
+          font-size: 26px;
         }
         
         @media (max-width: 768px) {
-          font-size: 2.5rem;
+          font-size: 28px;
         }
         
         @media (max-width: 480px) {
-          font-size: 2.25rem;
+          font-size: 26px;
         }
       }
 
@@ -376,13 +377,13 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
 
       .monthly-price {
-        font-size: 1rem;
+        font-size: 13px; // Reduced from 16px
         color: $text-medium;
         font-weight: 600;
-        margin-bottom: 0.75rem;
+        margin-bottom: 6px;
         
         @media (max-width: 480px) {
-          font-size: 0.9rem;
+          font-size: 12px;
         }
       }
 
@@ -390,15 +391,15 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
         display: inline-block;
         background: linear-gradient(135deg, rgba($success-green, 0.1), rgba($success-green, 0.05));
         color: $success-green;
-        padding: 0.4rem 1rem;
-        border-radius: 20px;
-        font-size: 0.85rem;
+        padding: 4px 12px; // Reduced padding
+        border-radius: 12px;
+        font-size: 12px; // Reduced font size
         font-weight: 700;
         border: 1px solid rgba($success-green, 0.2);
         
         @media (max-width: 480px) {
-          font-size: 0.8rem;
-          padding: 0.35rem 0.85rem;
+          font-size: 11px;
+          padding: 3px 10px;
         }
       }
     }
@@ -408,17 +409,17 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       background: linear-gradient(135deg, $primary-orange, $primary-blue);
       color: $white;
       border: none;
-      padding: 1rem 1.5rem;
-      font-size: 1rem;
+      padding: 12px 20px; // Reduced padding
+      font-size: 14px; // Reduced font size
       font-weight: 700;
       cursor: pointer;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 6px 20px rgba($primary-orange, 0.3);
-      border-radius: 12px;
-      letter-spacing: 0.3px;
+      box-shadow: 0 4px 15px rgba($primary-orange, 0.3);
+      border-radius: 8px;
+      letter-spacing: 0.2px;
 
       &:hover {
-        box-shadow: 0 8px 30px rgba($primary-orange, 0.4);
+        box-shadow: 0 6px 25px rgba($primary-orange, 0.4);
         transform: translateY(-2px);
       }
 
@@ -427,32 +428,32 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
       
       @media (max-width: 480px) {
-        padding: 0.875rem 1.25rem;
-        font-size: 0.95rem;
+        padding: 10px 16px;
+        font-size: 13px;
       }
 
       &.free-button {
         background: linear-gradient(135deg, $success-green, #059669);
-        box-shadow: 0 6px 20px rgba($success-green, 0.4);
+        box-shadow: 0 4px 15px rgba($success-green, 0.4);
 
         &:hover {
-          box-shadow: 0 10px 35px rgba($success-green, 0.5);
+          box-shadow: 0 8px 30px rgba($success-green, 0.5);
         }
       }
 
       .popular & {
         background: linear-gradient(135deg, $warning-amber, #d97706);
-        box-shadow: 0 6px 20px rgba($warning-amber, 0.4);
+        box-shadow: 0 4px 15px rgba($warning-amber, 0.4);
 
         &:hover {
-          box-shadow: 0 10px 35px rgba($warning-amber, 0.5);
+          box-shadow: 0 8px 30px rgba($warning-amber, 0.5);
         }
       }
     }
   }
 
   .features-list {
-    margin-top: 1.5rem;
+    margin-top: 16px;
     flex: 1;
     overflow: hidden;
 
@@ -460,8 +461,8 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 0.875rem 0;
+      gap: 12px; // Reduced gap
+      padding: 10px 0; // Reduced padding
       border-bottom: 1px solid rgba($border-light, 0.5);
 
       &:last-of-type {
@@ -469,13 +470,13 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
       
       @media (max-width: 1200px) {
-        padding: 0.75rem 0;
-        gap: 0.75rem;
+        padding: 8px 0;
+        gap: 10px;
       }
       
       @media (max-width: 480px) {
-        padding: 0.75rem 0;
-        gap: 0.75rem;
+        padding: 8px 0;
+        gap: 8px;
       }
 
       .feature-icon-container {
@@ -487,12 +488,12 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
 
       .feature-icon {
-        width: 18px;
-        height: 18px;
+        width: 16px; // Reduced size
+        height: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.7rem;
+        font-size: 10px; // Reduced font size
         flex-shrink: 0;
         
         &.check {
@@ -505,14 +506,14 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
 
       .feature-text {
-        font-size: 0.75rem;
+        font-size: 11px; // Reduced from 12px
         font-weight: 700;
-        padding: 0.4rem 0.85rem;
+        padding: 4px 10px; // Reduced padding
         text-align: center;
         background: linear-gradient(135deg, rgba($primary-orange, 0.1), rgba($primary-blue, 0.1));
         color: $primary-orange;
         border: 1px solid rgba($primary-orange, 0.25);
-        border-radius: 12px;
+        border-radius: 8px;
         white-space: nowrap;
         display: inline-block;
         flex-shrink: 0;
@@ -520,13 +521,13 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
         max-width: 100%;
         
         @media (max-width: 1200px) {
-          font-size: 0.7rem;
-          padding: 0.35rem 0.7rem;
+          font-size: 10px;
+          padding: 3px 8px;
         }
         
         @media (max-width: 480px) {
-          font-size: 0.7rem;
-          padding: 0.3rem 0.6rem;
+          font-size: 10px;
+          padding: 3px 6px;
         }
       }
 
@@ -534,48 +535,48 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
         color: $text-dark;
         font-weight: 600;
         flex: 1;
-        font-size: 0.9rem;
+        font-size: 13px; // Reduced from 14px
         line-height: 1.4;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding-right: 0.75rem;
+        padding-right: 8px;
         word-break: break-word;
         
         @media (max-width: 1200px) {
-          font-size: 0.85rem;
-          padding-right: 0.5rem;
+          font-size: 12px;
+          padding-right: 6px;
         }
         
         @media (max-width: 480px) {
-          font-size: 0.85rem;
-          padding-right: 0.5rem;
+          font-size: 12px;
+          padding-right: 4px;
         }
       }
     }
 
     .more-features {
-      margin-top: 1.5rem;
+      margin-top: 16px;
       text-align: center;
-      padding-top: 1.5rem;
-      border-top: 2px dashed rgba($border-light, 0.8);
+      padding-top: 16px;
+      border-top: 1px dashed rgba($border-light, 0.8);
 
       .more-features-btn {
         background: transparent;
-        border: 2px solid $primary-orange;
+        border: 1px solid $primary-orange; // Reduced border width
         color: $primary-orange;
-        padding: 0.75rem 1.5rem;
+        padding: 8px 16px; // Reduced padding
         font-weight: 700;
         cursor: pointer;
         transition: all 0.3s ease;
-        font-size: 0.9rem;
+        font-size: 13px; // Reduced font size
         width: 100%;
-        border-radius: 10px;
-        letter-spacing: 0.3px;
+        border-radius: 6px;
+        letter-spacing: 0.2px;
         
         @media (max-width: 480px) {
-          padding: 0.65rem 1.25rem;
-          font-size: 0.85rem;
+          padding: 6px 12px;
+          font-size: 12px;
         }
 
         &:hover {
@@ -583,7 +584,7 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
           color: $white;
           border-color: transparent;
           transform: translateY(-2px);
-          box-shadow: 0 4px 15px rgba($primary-orange, 0.3);
+          box-shadow: 0 3px 12px rgba($primary-orange, 0.3);
         }
       }
     }
@@ -602,14 +603,14 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 1rem;
+  padding: 12px;
   
   @media (max-width: 768px) {
-    padding: 0.5rem;
+    padding: 8px;
   }
   
   @media (max-width: 480px) {
-    padding: 0.25rem;
+    padding: 4px;
   }
 }
 
@@ -622,6 +623,7 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   box-shadow: $shadow-xl;
   display: flex;
   flex-direction: column;
+  border-radius: 8px;
   
   @media (max-width: 768px) {
     max-height: 95vh;
@@ -631,48 +633,48 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.25rem 1.5rem;
+    padding: 16px 20px; // Reduced padding
     background: $light-bg;
     border-bottom: 1px solid $border-light;
     flex-shrink: 0;
     
     @media (max-width: 480px) {
-      padding: 1rem 1.25rem;
+      padding: 12px 16px;
     }
 
     h2 {
-      font-size: 1.4rem;
+      font-size: 18px; // Reduced from 22px
       font-weight: 700;
       color: $text-dark;
       margin: 0;
       
       @media (max-width: 768px) {
-        font-size: 1.25rem;
+        font-size: 16px;
       }
       
       @media (max-width: 480px) {
-        font-size: 1.1rem;
+        font-size: 15px;
       }
     }
 
     .close-modal {
       background: rgba($error-red, 0.1);
       border: none;
-      width: 36px;
-      height: 36px;
+      width: 32px; // Reduced size
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: $error-red;
       cursor: pointer;
       transition: all 0.2s ease;
-      font-size: 0.9rem;
+      font-size: 12px; // Reduced font size
       border-radius: 4px;
       
       @media (max-width: 480px) {
-        width: 32px;
-        height: 32px;
-        font-size: 0.8rem;
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
       }
 
       &:hover {
@@ -684,11 +686,11 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
 
   .feature-comparison {
     overflow-y: auto;
-    max-height: calc(90vh - 120px);
+    max-height: calc(90vh - 100px); // Adjusted height
     flex: 1;
     
     @media (max-width: 768px) {
-      max-height: calc(95vh - 120px);
+      max-height: calc(95vh - 100px);
     }
 
     .comparison-header {
@@ -713,30 +715,30 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       }
 
       .feature-column {
-        padding: 1rem 1.25rem;
+        padding: 12px 16px; // Reduced padding
         font-weight: 700;
         color: $text-dark;
         background: $white;
         display: flex;
         align-items: center;
-        font-size: 0.9rem;
+        font-size: 13px; // Reduced font size
         
         @media (max-width: 480px) {
-          padding: 0.75rem 1rem;
-          font-size: 0.85rem;
+          padding: 10px 12px;
+          font-size: 12px;
         }
       }
 
       .plan-column {
-        padding: 1rem 1.25rem;
+        padding: 12px 16px; // Reduced padding
         text-align: center;
         font-weight: 700;
         color: $text-dark;
-        font-size: 0.9rem;
+        font-size: 13px; // Reduced font size
         
         @media (max-width: 480px) {
-          padding: 0.75rem 0.5rem;
-          font-size: 0.85rem;
+          padding: 10px 8px;
+          font-size: 12px;
         }
 
         &.free {
@@ -757,25 +759,22 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
       .feature-section {
         .section-header {
           background: rgba($primary-orange, 0.05);
-          padding: 0.875rem 1.25rem;
+          padding: 10px 16px; // Reduced padding
           border-bottom: 1px solid rgba($primary-orange, 0.1);
-        //   position: sticky;
-        //   top: 60px;
           z-index: 15;
           
           @media (max-width: 480px) {
-            padding: 0.75rem 1rem;
-            top: 50px;
+            padding: 8px 12px;
           }
 
           h4 {
             margin: 0;
             color: $primary-orange;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 13px; // Reduced font size
             
             @media (max-width: 480px) {
-              font-size: 0.9rem;
+              font-size: 12px;
             }
           }
         }
@@ -802,45 +801,45 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
           }
 
           .feature-column {
-            padding: 0.875rem 1.25rem;
+            padding: 10px 16px; // Reduced padding
             display: flex;
             align-items: center;
             background: $white;
             
             @media (max-width: 480px) {
-              padding: 0.75rem 1rem;
+              padding: 8px 12px;
             }
 
             .feature-name {
               color: $text-dark;
               font-weight: 500;
-              font-size: 0.85rem;
+              font-size: 12px; // Reduced from 14px
               line-height: 1.3;
               
               @media (max-width: 480px) {
-                font-size: 0.8rem;
+                font-size: 11px;
               }
             }
           }
 
           .plan-column {
-            padding: 0.875rem 1.25rem;
+            padding: 10px 16px; // Reduced padding
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
             
             @media (max-width: 480px) {
-              padding: 0.75rem 0.5rem;
+              padding: 8px 8px;
             }
 
             .feature-icon {
-              width: 16px;
-              height: 16px;
+              width: 14px; // Reduced size
+              height: 14px;
               display: flex;
               align-items: center;
               justify-content: center;
-              font-size: 0.6rem;
+              font-size: 10px; // Reduced font size
               
               &.check {
                 color: $success-green;
@@ -852,9 +851,10 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
             }
 
             .feature-text {
-              font-size: 0.75rem;
+              font-size: 11px; // Reduced font size
               font-weight: 700;
-              padding: 0.25rem 0.5rem;
+              padding: 3px 6px; // Reduced padding
+              border-radius: 4px;
               
               &.silver-text {
                 background: rgba($text-light, 0.1);
@@ -887,33 +887,34 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
   }
 
   .modal-footer {
-    padding: 1.25rem 1.5rem;
+    padding: 16px 20px; // Reduced padding
     background: $light-bg;
     border-top: 1px solid $border-light;
     text-align: center;
     flex-shrink: 0;
     
     @media (max-width: 480px) {
-      padding: 1rem 1.25rem;
+      padding: 12px 16px;
     }
 
     .close-comparison-btn {
       background: transparent;
       border: 1px solid $text-light;
       color: $text-medium;
-      padding: 0.75rem 1.5rem;
+      padding: 8px 20px; // Reduced padding
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
-      min-width: 160px;
-      font-size: 0.9rem;
+      min-width: 140px; // Reduced width
+      font-size: 13px; // Reduced font size
+      border-radius: 6px;
       
       @media (max-width: 480px) {
-        min-width: 140px;
-        padding: 0.6rem 1.25rem;
-        font-size: 0.85rem;
+        min-width: 120px;
+        padding: 6px 16px;
+        font-size: 12px;
         width: 100%;
-        max-width: 200px;
+        max-width: 160px;
       }
 
       &:hover {
@@ -950,35 +951,35 @@ $shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.2);
 // Mobile-first responsive improvements
 @media (max-width: 480px) {
   .pricing-page {
-    font-size: 14px;
+    font-size: 13px;
   }
   
   .pricing-cards {
-    margin: 0 -0.25rem;
+    margin: 0 -4px;
   }
   
   .feature-modal {
-    margin: 0.25rem;
+    margin: 4px;
   }
 }
 
 // Very small screens
 @media (max-width: 360px) {
   .container {
-    padding: 0 0.25rem;
+    padding: 0 4px;
   }
   
   .pricing-card {
-    padding: 1rem;
-    margin: 0 0.125rem;
+    padding: 12px;
+    margin: 0 2px;
   }
   
   .plan-header .plan-name {
-    font-size: 1.1rem;
+    font-size: 16px;
   }
   
   .price-section .discounted-price {
-    font-size: 1.75rem;
+    font-size: 24px;
   }
 }
 

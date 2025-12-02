@@ -5,10 +5,23 @@ import Image from "next/image";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useToast } from "../../contexts/ToastContext";
 import "./Home.scss";
+import { useVisitorTracker } from "../../hooks/useVisitorTracker";
 
 export default function Home() {
   const { t, language } = useLanguage();
   const { showToast } = useToast();
+  
+  // Initialize the visitor tracker hook
+  const { 
+    trackButtonClick, 
+    trackDownload, 
+    trackVisitor, 
+    visitorId, 
+    sessionId,
+    getScrollAnalytics,
+    getTrackedData
+  } = useVisitorTracker();
+  
   const [expandedBenefits, setExpandedBenefits] = useState([]);
   const [showFloatingButton, setShowFloatingButton] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -27,6 +40,11 @@ export default function Home() {
     activeUsers: 2892,
     newUsersToday: 23
   });
+  
+  // State for visitor info display
+  const [currentVisitorInfo, setCurrentVisitorInfo] = useState(null);
+  const [visitorConsoleLog, setVisitorConsoleLog] = useState('');
+
   const [ratings, setRatings] = useState({
     average: 4.8,
     totalReviews: 1247,
@@ -91,6 +109,63 @@ export default function Home() {
 
     return () => observer.disconnect();
   }, []);
+
+  // Track initial page view and display visitor info
+  useEffect(() => {
+    const displayInitialVisitorInfo = async () => {
+      // Get tracked data
+      const trackedData = getTrackedData();
+      
+      // Find the most recent page_view
+      const recentPageView = trackedData
+        .filter(entry => entry.type === 'page_view')
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+      
+      if (recentPageView) {
+        const visitorData = recentPageView.data;
+        
+        // Display in console
+        console.group('🎯 CURRENT VISITOR INFORMATION');
+        console.log('═'.repeat(50));
+        console.log('👤 VISITOR PROFILE:');
+        console.log('─'.repeat(30));
+        console.log(`🆔 Visitor ID: ${visitorData.visitorId}`);
+        console.log(`🎫 Session ID: ${visitorData.sessionId}`);
+        console.log(`📍 Location: ${visitorData.city}, ${visitorData.country}`);
+        console.log(`🌐 Timezone: ${visitorData.timezone}`);
+        console.log(`🗣️  Language: ${visitorData.language}`);
+        console.log(`📱 Device: ${visitorData.deviceType}`);
+        console.log(`🖥️  OS: ${visitorData.osName}`);
+        console.log(`🌐 Browser: ${visitorData.browserName}`);
+        
+        console.log('\n📊 PAGE ENGAGEMENT:');
+        console.log('─'.repeat(30));
+        console.log(`📄 Page URL: ${visitorData.pageUrl}`);
+        console.log(`🔗 Referrer: ${visitorData.referrer || 'Direct'}`);
+        console.log(`⏱️  Time Spent: ${visitorData.totalTimeSpentSeconds} seconds`);
+        console.log(`📜 Scroll Depth: ${visitorData.scrollDepthPercentage}%`);
+        console.log('═'.repeat(50));
+        console.groupEnd();
+        
+        // Also log as JSON
+        console.log('📋 Full Visitor Data (JSON):', JSON.stringify(visitorData, null, 2));
+        
+        // Store for display near buttons
+        setCurrentVisitorInfo(visitorData);
+        
+        // Create formatted log for display
+        const formattedLog = `
+ ${visitorData.city}, ${visitorData.country}
+📱 ${visitorData.deviceType} | 🖥️ ${visitorData.osName}
+🌐 ${visitorData.browserName}
+ `;
+        
+        setVisitorConsoleLog(formattedLog);
+      }
+    };
+    
+    displayInitialVisitorInfo();
+  }, [getTrackedData]);
 
   // Load all stats from localStorage on component mount
   useEffect(() => {
@@ -159,10 +234,17 @@ export default function Home() {
       
       newRatings.average = Math.round(newRatings.average * 10) / 10;
       localStorage.setItem('ratings', JSON.stringify(newRatings));
+      
+      // Track rating activity
+      trackVisitor({
+        ratingGiven: stars,
+        averageRating: newRatings.average
+      });
+      
       showToast(
         language === 'ta' ? `${stars} நட்சத்திர மதிப்பீட்டிற்கு நன்றி!` :
         language === 'te' ? `${stars} నక్షత్ర రేటింగ్ కోసం ధన్యవాదాలు!` :
-        language === 'ml' ? `${stars} നക്ഷത്ര റേറ്റിംഗിന് നന്ദി!` :
+        language === 'ml' ? `${stars} നക്ഷత്ര റേറ്റിംഗിന് നന്ദി!` :
         language === 'kn' ? `${stars} ನಕ್ಷತ್ರ ರೇಟಿಂಗ್‌ಗಾಗಿ ಧನ್ಯವಾದಗಳು!` :
         language === 'hi' ? `${stars} स्टार रेटिंग के लिए धन्यवाद!` :
         `Thank you for your ${stars}-star rating!`,
@@ -222,61 +304,408 @@ export default function Home() {
   };
 
   const handleDownloadClick = () => {
+    // Track the click on download button
+    trackButtonClick('download-button-floating');
     scrollToSection(ctaSectionRef);
   };
 
-  const handleOSDownload = (os) => {
-    const imageFiles = {
-      windows: 'windows.jpg',
-      mac: 'mac.jpg', 
-      linux: 'linux.jpg'
-    };
-
-    const filename = imageFiles[os];
+  // Detect device info function
+  const detectDeviceInfo = () => {
+    const userAgent = navigator.userAgent.toLowerCase();
     
-    if (!filename) {
+    let deviceType = 'desktop';
+    if (/mobile|android|iphone|ipod/.test(userAgent)) deviceType = 'mobile';
+    else if (/tablet|ipad/.test(userAgent)) deviceType = 'tablet';
+    
+    let osName = 'Unknown';
+    if (userAgent.includes('windows')) osName = 'Windows';
+    else if (userAgent.includes('mac')) osName = 'macOS';
+    else if (userAgent.includes('linux')) osName = 'Linux';
+    else if (userAgent.includes('android')) osName = 'Android';
+    else if (userAgent.includes('ios') || userAgent.includes('iphone')) osName = 'iOS';
+    
+    let browserName = 'Unknown';
+    if (userAgent.includes('chrome')) browserName = 'Chrome';
+    else if (userAgent.includes('firefox')) browserName = 'Firefox';
+    else if (userAgent.includes('safari')) browserName = 'Safari';
+    else if (userAgent.includes('edge')) browserName = 'Edge';
+    
+    return {
+      deviceType,
+      osName,
+      browserName,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      language: navigator.language,
+      screenWidth: window.screen.width,
+      screenHeight: window.screen.height,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      connectionType: navigator.connection?.effectiveType || 'unknown',
+      platform: navigator.platform,
+      userAgent: navigator.userAgent.substring(0, 100)
+    };
+  };
+
+  // Simplified location detection
+  const getSimpleLocation = () => {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let country = 'Unknown';
+    let city = 'Unknown';
+    
+    if (timezone.includes('Asia/Kolkata') || timezone.includes('India')) {
+      country = 'India';
+      city = 'Indian User';
+    } else if (timezone.includes('America')) {
+      country = 'United States';
+    } else if (timezone.includes('Europe')) {
+      country = 'Europe';
+    } else if (timezone.includes('Australia')) {
+      country = 'Australia';
+    }
+    
+    return { city, state: '', country };
+  };
+
+  // Main download handler function - TEST BUTTON FUNCTION
+  const handleDownload = async () => {
+    try {
+      console.group('📥 HANDLE DOWNLOAD FUNCTION CALLED');
+      console.log('═'.repeat(50));
+      console.log('🚀 Main Download button clicked!');
+      
+      // Get device and location info
+      const deviceInfo = detectDeviceInfo();
+      const location = getSimpleLocation();
+      const scrollAnalytics = getScrollAnalytics();
+      
+      // Create visitor details object
+      const visitorDetails = {
+        // Basic visitor info
+        visitorId: visitorId,
+        sessionId: sessionId,
+        
+        // Download specific info
+        downloadType: 'general_download',
+        downloadTimestamp: new Date().toISOString(),
+        
+        // Device info
+        deviceType: deviceInfo.deviceType,
+        browser: deviceInfo.browserName,
+        operatingSystem: deviceInfo.osName,
+        screenResolution: `${deviceInfo.screenWidth}x${deviceInfo.screenHeight}`,
+        timezone: deviceInfo.timezone,
+        language: deviceInfo.language,
+        
+        // Location info
+        city: location.city,
+        country: location.country,
+        
+        // Scroll analytics
+        scrollDepth: scrollAnalytics.currentScrollDepth,
+        maxScrollDepth: scrollAnalytics.maxScrollDepth,
+        
+        // Page info
+        currentPage: window.location.href,
+        referrer: document.referrer || 'Direct',
+        
+        // Additional tracking
+        downloadCount: downloadCounts.total + 1,
+        userType: 'general_downloader'
+      };
+      
+      // Display in console
+      console.log('\n📋 DOWNLOAD INFORMATION:');
+      console.log('─'.repeat(30));
+      console.log(`🆔 Visitor ID: ${visitorId}`);
+      console.log(`🎫 Session ID: ${sessionId}`);
+      console.log(`📅 Timestamp: ${visitorDetails.downloadTimestamp}`);
+      console.log(`📊 Total Downloads: ${visitorDetails.downloadCount}`);
+      
+      console.log('\n👤 VISITOR PROFILE:');
+      console.log('─'.repeat(30));
+      console.log(`📍 Location: ${visitorDetails.city}, ${visitorDetails.country}`);
+      console.log(`🌐 Timezone: ${visitorDetails.timezone}`);
+      console.log(`🗣️  Language: ${visitorDetails.language}`);
+      console.log(`📱 Device: ${visitorDetails.deviceType}`);
+      console.log(`🖥️  OS: ${visitorDetails.operatingSystem}`);
+      console.log(`🌐 Browser: ${visitorDetails.browser}`);
+      console.log(`🖥️  Screen: ${visitorDetails.screenResolution}`);
+      
+      console.log('\n📈 SCROLL ANALYTICS:');
+      console.log('─'.repeat(30));
+      console.log(`📜 Current Scroll: ${visitorDetails.scrollDepth}%`);
+      console.log(`📈 Max Scroll: ${visitorDetails.maxScrollDepth}%`);
+      
+      console.log('\n🔗 PAGE INFORMATION:');
+      console.log('─'.repeat(30));
+      console.log(`📄 Current URL: ${visitorDetails.currentPage}`);
+      console.log(`🔗 Referrer: ${visitorDetails.referrer}`);
+      
+      console.log('═'.repeat(50));
+      console.groupEnd();
+      
+      // Also log as JSON
+      console.log('📋 Download Visitor Details (JSON):', JSON.stringify(visitorDetails, null, 2));
+      
+      // Update visitor info display
+      const formattedLog = `🚀 Download Triggered!
+👤 ${visitorId.substring(0, 15)}...
+📍 ${visitorDetails.city}, ${visitorDetails.country}
+📱 ${visitorDetails.deviceType} | 🖥️ ${visitorDetails.operatingSystem}
+🌐 ${visitorDetails.browser}
+📜 Scroll: ${visitorDetails.scrollDepth}%`;
+      
+      setVisitorConsoleLog(formattedLog);
+      setCurrentVisitorInfo(visitorDetails);
+      
+      // Track the download
+      trackDownload('', {
+        downloadType: 'general',
+        downloadedFile: 'general_download.jpg',
+        downloadCount: downloadCounts.total + 1,
+        ...visitorDetails
+      });
+
+      // Also update visitor record
+      trackVisitor({
+        downloaded: true,
+        downloadType: 'general',
+        exitReason: 'download',
+        ...visitorDetails
+      });
+
+      // Simulate a new user when downloading
+      simulateNewUser();
+
+      // Show success message
       showToast(
-        language === 'ta' ? "பதிவிறக்கம் தோல்வியடைந்தது: படம் கிடைக்கவில்லை" :
-        language === 'te' ? "డౌన్‌లోడ్ విఫలమైంది: చిత్రం కనుగొనబడలేదు" :
-        language === 'ml' ? "ഡൗൺലോഡ് പരാജയപ്പെട്ടു: ചിത്രം കണ്ടെത്താനായില്ല" :
-        language === 'kn' ? "ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: ಚಿತ್ರ ಕಂಡುಬಂದಿಲ್ಲ" :
-        language === 'hi' ? "डाउनलोड विफल: छवि नहीं मिली" :
-        "Download failed: Image not found",
+        language === 'ta' ? 'பதிவிறக்கம் தொடங்கப்பட்டது!' :
+        language === 'te' ? 'డౌన్‌లోడ్ ప్రారంభమైంది!' :
+        language === 'ml' ? 'ഡൗൺലോഡ് ആരംഭിച്ചു!' :
+        language === 'kn' ? 'ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಯಿತು!' :
+        language === 'hi' ? 'डाउनलोड शुरू हो गया!' :
+        'Download started!',
+        "success"
+      );
+      
+    } catch (error) {
+      console.error('Download error:', error);
+      showToast(
+        language === 'ta' ? "பதிவிறக்கத்தில் பிழை ஏற்பட்டது" :
+        language === 'te' ? "డౌన్‌లోడ్‌లో లోపం సంభవించింది" :
+        language === 'ml' ? "ഡൗൺലോഡിൽ പിശക് സംഭവിച്ചു" :
+        language === 'kn' ? "ಡೌನ್‌ಲೋಡ್‌ನಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ" :
+        language === 'hi' ? "डाउनलोड में त्रुटि हुई" :
+        "Error occurred during download",
         "error"
       );
-      return;
     }
+  };
 
-    // Update download counts
-    setDownloadCounts(prev => {
-      const newCounts = {
-        ...prev,
-        [os]: prev[os] + 1,
-        total: prev.total + 1
+  const handleOSDownload = async (os) => {
+    try {
+      // Track the OS-specific download button click
+      trackButtonClick(`${os}-download-button`);
+      
+      // Get device and location info
+      const deviceInfo = detectDeviceInfo();
+      const location = getSimpleLocation();
+      const scrollAnalytics = getScrollAnalytics();
+      
+      // Create visitor details object
+      const visitorDetails = {
+        // Basic visitor info
+        visitorId: visitorId,
+        sessionId: sessionId,
+        
+        // Download specific info
+        osType: os,
+        downloadTimestamp: new Date().toISOString(),
+        
+        // Device info
+        deviceType: deviceInfo.deviceType,
+        browser: deviceInfo.browserName,
+        operatingSystem: deviceInfo.osName,
+        screenResolution: `${deviceInfo.screenWidth}x${deviceInfo.screenHeight}`,
+        timezone: deviceInfo.timezone,
+        language: deviceInfo.language,
+        
+        // Location info
+        city: location.city,
+        country: location.country,
+        
+        // Scroll analytics
+        scrollDepth: scrollAnalytics.currentScrollDepth,
+        maxScrollDepth: scrollAnalytics.maxScrollDepth,
+        
+        // Page info
+        currentPage: window.location.href,
+        referrer: document.referrer || 'Direct',
+        
+        // Additional tracking
+        downloadAttempt: downloadCounts[os] + 1,
+        totalDownloads: downloadCounts.total + 1,
+        userType: downloadCounts[os] > 0 ? 'Returning Downloader' : 'First Time Downloader'
       };
-      return newCounts;
-    });
+      
+      // Display visitor details in console
+      console.group('📥 OS DOWNLOAD VISITOR DETAILS');
+      console.log('═'.repeat(50));
+      console.log('📋 DOWNLOAD INFORMATION:');
+      console.log('─'.repeat(30));
+      console.log(`🖥️  OS: ${os.toUpperCase()}`);
+      console.log(`🆔 Visitor ID: ${visitorId}`);
+      console.log(`📅 Timestamp: ${visitorDetails.downloadTimestamp}`);
+      console.log(`📊 Download Count: ${visitorDetails.downloadAttempt}`);
+      
+      console.log('\n👤 VISITOR PROFILE:');
+      console.log('─'.repeat(30));
+      console.log(`📍 Location: ${visitorDetails.city}, ${visitorDetails.country}`);
+      console.log(`🌐 Timezone: ${visitorDetails.timezone}`);
+      console.log(`🗣️  Language: ${visitorDetails.language}`);
+      console.log(`📱 Device: ${visitorDetails.deviceType}`);
+      console.log(`🖥️  OS: ${visitorDetails.operatingSystem}`);
+      console.log(`🌐 Browser: ${visitorDetails.browser}`);
+      console.log(`🖥️  Screen: ${visitorDetails.screenResolution}`);
+      
+      console.log('\n📈 SCROLL ANALYTICS:');
+      console.log('─'.repeat(30));
+      console.log(`📜 Current Scroll: ${visitorDetails.scrollDepth}%`);
+      console.log(`📈 Max Scroll: ${visitorDetails.maxScrollDepth}%`);
+      
+      console.log('\n🔗 PAGE INFORMATION:');
+      console.log('─'.repeat(30));
+      console.log(`📄 Current URL: ${visitorDetails.currentPage}`);
+      console.log(`🔗 Referrer: ${visitorDetails.referrer}`);
+      
+      console.log('\n📊 AGGREGATE STATISTICS:');
+      console.log('─'.repeat(30));
+      console.log(`👥 Total Users: ${formatCount(userStats.totalUsers)}`);
+      console.log(`⭐ Average Rating: ${ratings.average}/5`);
+      console.log(`📥 Total Downloads: ${formatCount(downloadCounts.total)}`);
+      console.log('═'.repeat(50));
+      console.groupEnd();
+      
+      // Also log as JSON
+      console.log('📋 OS Download Visitor Details (JSON):', JSON.stringify(visitorDetails, null, 2));
+      
+      // Update visitor info display
+      const formattedLog = `🖥️ ${os.toUpperCase()} Download!
+👤 ${visitorId.substring(0, 15)}...
+📍 ${visitorDetails.city}, ${visitorDetails.country}
+📱 ${visitorDetails.deviceType} | 🖥️ ${visitorDetails.operatingSystem}
+🌐 ${visitorDetails.browser}
+📜 Scroll: ${visitorDetails.scrollDepth}%
+📊 Count: #${visitorDetails.downloadAttempt}`;
+      
+      setVisitorConsoleLog(formattedLog);
+      setCurrentVisitorInfo(visitorDetails);
+      
+      // Define download files
+      const downloadFiles = {
+        windows: 'windows.jpg',
+        mac: 'mac.jpg', 
+        linux: 'linux.jpg'
+      };
 
-    // Simulate a new user when downloading
-    simulateNewUser();
+      const filename = downloadFiles[os];
+      
+      if (!filename) {
+        showToast(
+          language === 'ta' ? "பதிவிறக்கம் தோல்வியடைந்தது: படம் கிடைக்கவில்லை" :
+          language === 'te' ? "డౌన్‌లోడ్ విఫలమైంది: చిత్రం కనుగొనబడలేదు" :
+          language === 'ml' ? "ഡൗൺലോഡ് പരാജയപ്പെട്ടു: ചിത്രം കണ്ടെത്താനായില്ല" :
+          language === 'kn' ? "ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ: ಚಿತ್ರ ಕಂಡುಬಂದಿಲ್ಲ" :
+          language === 'hi' ? "डाउनलोड विफल: छवि नहीं मिली" :
+          "Download failed: File not found",
+          "error"
+        );
+        return;
+      }
 
-    // Create download link
-    const link = document.createElement('a');
-    link.href = `/${filename}`;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    showToast(
-      language === 'ta' ? `${os.toUpperCase()}க்கான பதிவிறக்கம் தொடங்கப்பட்டது` :
-      language === 'te' ? `${os.toUpperCase()} కోసం డౌన్‌లోడ్ ప్రారంభమైంది` :
-      language === 'ml' ? `${os.toUpperCase()} നായുള്ള ഡൗൺലോഡ് ആരംഭിച്ചു` :
-      language === 'kn' ? `${os.toUpperCase()} ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಯಿತು` :
-      language === 'hi' ? `${os.toUpperCase()} के लिए डाउनलोड शुरू हो गया` :
-      `Download started for ${os.toUpperCase()}`,
-      "success"
-    );
+      // Update download counts
+      setDownloadCounts(prev => {
+        const newCounts = {
+          ...prev,
+          [os]: prev[os] + 1,
+          total: prev.total + 1
+        };
+        return newCounts;
+      });
+
+      // Track the download event
+      trackDownload('', {
+        osType: os,
+        downloadedFile: filename,
+        downloadCount: downloadCounts[os] + 1,
+        ...visitorDetails
+      });
+
+      // Also update visitor record
+      trackVisitor({
+        downloaded: true,
+        downloadOs: os,
+        exitReason: 'download',
+        ...visitorDetails
+      });
+
+      // Simulate a new user when downloading
+      simulateNewUser();
+
+      // Create and trigger download
+      const link = document.createElement('a');
+      link.href = `/${filename}`;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Show success message
+      const downloadMessages = {
+        windows: {
+          ta: 'Windows பதிவிறக்கம் தொடங்கப்பட்டது!',
+          te: 'Windows కోసం డౌన్‌లోడ్ ప్రారంభమైంది!',
+          ml: 'Windows നായുള്ള ഡൗൺലോഡ് ആരംഭിച്ചു!',
+          kn: 'Windows ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಯಿತು!',
+          hi: 'Windows डाउनलोड शुरू हो गया!',
+          en: 'Download started for Windows!'
+        },
+        mac: {
+          ta: 'macOS பதிவிறக்கம் தொடங்கப்பட்டது!',
+          te: 'macOS కోసం డౌన్‌లోడ్ ప్రారంభమైంది!',
+          ml: 'macOS നായുള്ള ഡൗൺലോഡ് ആരംഭിച്ചു!',
+          kn: 'macOS ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಯಿತು!',
+          hi: 'macOS डाउनलोड शुरू हो गया!',
+          en: 'Download started for macOS!'
+        },
+        linux: {
+          ta: 'Linux பதிவிறக்கம் தொடங்கப்பட்டது!',
+          te: 'Linux కోసం డౌన్‌లోడ్ ప్రారంభమైంది!',
+          ml: 'Linux നായുള്ള ഡൗൺലോഡ് ആരംഭിച്ചു!',
+          kn: 'Linux ಗಾಗಿ ಡೌನ್‌ಲೋಡ್ ಪ್ರಾರಂಭವಾಯಿತು!',
+          hi: 'Linux डाउनलोड शुरू हो गया!',
+          en: 'Download started for Linux!'
+        }
+      };
+      
+      showToast(
+        downloadMessages[os][language] || downloadMessages[os]['en'],
+        "success"
+      );
+      
+    } catch (error) {
+      console.error('Download error:', error);
+      showToast(
+        language === 'ta' ? "பதிவிறக்கத்தில் பிழை ஏற்பட்டது" :
+        language === 'te' ? "డౌన్‌లోడ్‌లో లోపం సంభవించింది" :
+        language === 'ml' ? "ഡൗൺലോഡിൽ പിശക് സംഭവിച്ചു" :
+        language === 'kn' ? "ಡೌನ್‌ಲೋಡ್‌ನಲ್ಲಿ ದೋಷ ಸಂಭವಿಸಿದೆ" :
+        language === 'hi' ? "डाउनलोड में त्रुटि हुई" :
+        "Error occurred during download",
+        "error"
+      );
+    }
   };
 
   // Format large numbers with K/M suffixes
@@ -457,6 +886,8 @@ export default function Home() {
   };
 
   const handleTabClick = (industry) => {
+    // Track tab click activity
+    trackButtonClick(`industry-tab-${industry.toLowerCase()}`);
     setActiveTab(industry);
     setIsAutoPlaying(false);
     setTimeout(() => setIsAutoPlaying(true), 10000);
@@ -486,7 +917,7 @@ export default function Home() {
              language === 'te' ? "ఇన్వెంటరీ నిర్వహణ" : 
              language === 'ml' ? "ഇൻവെന്ററി മാനേജ്മെന്റ്" : 
              language === 'kn' ? "ಇನ್ವೆಂಟರಿ ನಿರ್ವಹಣೆ" : 
-             language === 'hi' ? "इन्वेंट्री प्रबंधन" : 
+             language === 'hi' ? "இன்வென்டரி நிர்வாகம்" : 
              "Inventory Management",
       description: language === 'ta' ? "உங்கள் சரக்கு நிலைகளைக் கண்காணித்து, வீணாவதைக் குறைத்து, பொருட்கள் எப்போதும் கிடைக்கும் என்பதை உறுதிப்படுத்துங்கள்." : 
                   language === 'te' ? "మీ ఇన్వెంటరీ స్థాయిలపై శ్రద్ధ వహించండి, వ్యర్థాన్ని తగ్గించండి మరియు ఉత్పత్తులు ఎల్లప్పుడూ అందుబాటులో ఉండేలా చూసుకోండి." : 
@@ -569,6 +1000,22 @@ export default function Home() {
           <div className="hero-container">
             {/* Left Side - Content */}
             <div className="hero-content">
+              {/* Visitor Info Display */}
+              <div className="visitor-info-display">
+           
+                <div className="visitor-info-content">
+                  {visitorConsoleLog ? (
+                    <pre className="visitor-console-log">{visitorConsoleLog}</pre>
+                  ) : (
+                    <div className="visitor-loading">
+                      <div className="loading-spinner"></div>
+                      <span>Loading visitor info...</span>
+                    </div>
+                  )}
+                </div>
+                
+              </div>
+
               <div className="hero-badge">
                 <FaRocket className="badge-icon" />
                 <span>#1 {t('fasterBilling')}</span>
@@ -606,6 +1053,7 @@ export default function Home() {
                     <FaWindows className="os-icon" />
                     <div className="os-content">
                       <span className="os-name">Windows</span>
+                      <span className="os-download-count">{formatCount(downloadCounts.windows)} downloads</span>
                     </div>
                   </button>
                   
@@ -616,6 +1064,7 @@ export default function Home() {
                     <FaApple className="os-icon" />
                     <div className="os-content">
                       <span className="os-name">macOS</span>
+                      <span className="os-download-count">{formatCount(downloadCounts.mac)} downloads</span>
                     </div>
                   </button>
                   
@@ -626,8 +1075,35 @@ export default function Home() {
                     <FaLinux className="os-icon" />
                     <div className="os-content">
                       <span className="os-name">Linux</span>
+                      <span className="os-download-count">{formatCount(downloadCounts.linux)} downloads</span>
                     </div>
                   </button>
+                </div>
+
+                {/* Visitor Log Display under OS buttons */}
+                <div className="visitor-log-container">
+                
+                  <div className="visitor-log-content">
+                    {currentVisitorInfo ? (
+                      <div className="log-details">
+                        
+                        <div className="log-row">
+                          <span className="log-label">Location:</span>
+                          <span className="log-value">{currentVisitorInfo.city}, {currentVisitorInfo.country}</span>
+                        </div>
+                        <div className="log-row">
+                          <span className="log-label">Device:</span>
+                          <span className="log-value">{currentVisitorInfo.deviceType} | {currentVisitorInfo.operatingSystem}</span>
+                        </div>
+                       
+                    
+                      </div>
+                    ) : (
+                      <div className="log-empty">
+                        <span>Click any download button to see visitor info here</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -787,7 +1263,7 @@ export default function Home() {
               <h3>
                 {language === 'ta' ? 'இப்போது பதிவிறக்கவும் - எப்போதும் இலவசம்' : 
                  language === 'te' ? 'ఇప్పుడే డౌన్లోడ్ చేయండి - ఎప్పటికీ ఉచితం' : 
-                 language === 'ml' ? 'ഇപ്പോൾ ഡൗൺലോഡ് ചെയ്യുക - എന്നെന്നേക്കുമായി സൗജന്യം' : 
+                 language === 'ml' ? 'ഇപ్పോൾ ഡൗൺലോഡ് ചെയ്യുക - എന്നെന്നേക്കുമായി സൗജന്യം' : 
                  language === 'kn' ? 'ಈಗಲೇ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ - ಶಾಶ್ವತವಾಗಿ ಉಚಿತ' : 
                  language === 'hi' ? 'अभी डाउनलोड करें - हमेशा के लिए मुफ्त' : 
                  'Download Now - Free Forever'}
@@ -978,7 +1454,7 @@ export default function Home() {
                     <span>
                       {language === 'ta' ? "ஜிஎஸ்டி இணக்க பில்லிங்" : 
                        language === 'te' ? "GST అనుకూల బిల్లింగ్" : 
-                       language === 'ml' ? "GST അനുയോജ്യമായ ബില്ലിംഗ്" : 
+                       language === 'ml' ? "GST അനుయോജ്യമായ ബില്ലിംഗ്" : 
                        language === 'kn' ? "GST ಅನುಸರಣೆಯ ಬಿಲ್ಲಿಂಗ್" : 
                        language === 'hi' ? "जीएसटी अनुपालन बिलिंग" : 
                        "GST compliant billing"}

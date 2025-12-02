@@ -739,7 +739,7 @@ const stockAdjustmentsSectionRef = useRef(null);
                 <Image
                   width={600}
                   height={400}
-                  src="/assets/home-section1.png"
+                  src="/assets/dashboard.jpg"
                   alt={language === 'ta' ? "டாஷ்போர்டு திரைக்காட்சி" : language === 'te' ? "డాష్‌బోర్డ్ స్క్రీన్‌షాట్" : language === 'ml' ? "ഡാഷ്‌ബോർഡ് സ്ക്രീൻഷോട്ട്" : language === 'kn' ? "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಸ್ಕ್ರೀನ್‌ಶಾಟ್" : language === 'hi' ? "डैशबोर्ड स्क्रीनशॉट" : "Dashboard Screenshot"}
                   className="screenshot-image"
                   priority
